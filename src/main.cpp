@@ -139,9 +139,7 @@ private:
         }
         reverse(camino.begin(), camino.end());
 
-        cout << "\n========================================================\n";
         cout << " RUTA OPTIMIZADA POR: " << criterio << "\n";
-        cout << "========================================================\n";
         cout << "Origen:  " << nodos[origen].nombre << " (" << nodos[origen].tipo << ")\n";
         cout << "Destino: " << nodos[destino].nombre << " (" << nodos[destino].tipo << ")\n";
         if (valorOptimo >= 0) {
