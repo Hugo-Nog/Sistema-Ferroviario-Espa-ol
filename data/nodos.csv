@@ -1,0 +1,13 @@
+id,nombre,lat,lon,tipo
+0,Madrid-Atocha,40.4065,-3.6896,TREN
+1,Madrid-Estacion-Sur-Bus,40.3956,-3.6784,BUS
+2,Barcelona-Sants,41.3792,2.1400,TREN
+3,Barcelona-Nord-Bus,41.3948,2.1822,BUS
+4,Zaragoza-Delicias-Intermodal,41.6589,-0.9122,INTERMODAL
+5,Valencia-Joaquin-Sorolla,39.4667,-0.3775,TREN
+6,Valencia-Estacion-Autobuses,39.4802,-0.3881,BUS
+7,Murcia-del-Carmen,37.9747,-1.1303,TREN
+8,Murcia-Estacion-San-Andres-Bus,37.9862,-1.1375,BUS
+9,Sevilla-Santa-Justa,37.3922,-5.9753,TREN
+10,Sevilla-Plaza-Armas-Bus,37.3905,-6.0021,BUS
+11,Cordoba-Central,37.8882,-4.7895,INTERMODAL
