@@ -1,6 +1,6 @@
 # Sistema Multimodal de Transporte Ferroviario y por Carretera (AED1 - Actividad T4)
 
-Este repositorio contiene la solución completa para la **Actividad T4** de **Algoritmos y Estructuras de Datos I (AED1)**. El sistema procesa datasets CSV de transporte público para construir un **grafo dirigido multimodal** (Tren + Autobús) y calcula trayectos óptimos entre coordenadas geográficas mediante algoritmos en C++ [1, 3].
+Este repositorio contiene la solución completa para la **Actividad T4** de **Algoritmos y Estructuras de Datos I (AED1)**. El sistema procesa datasets CSV de transporte público para construir un **grafo dirigido multimodal** (Tren + Autobús) y calcula trayectos óptimos entre coordenadas geográficas mediante algoritmos en C++.
 
 ---
 
@@ -8,11 +8,11 @@ Este repositorio contiene la solución completa para la **Actividad T4** de **Al
 
 ### T1. Definición del Objetivo
 
-El objetivo es encontrar la combinación de viaje óptima entre dos coordenadas (Origen y Destino) evaluando tres criterios [2]:
+El objetivo es encontrar la combinación de viaje óptima entre dos coordenadas (Origen y Destino) evaluando tres criterios:
 
-1. **Ruta más rápida:** Minimiza el tiempo de viaje (en minutos) con **Dijkstra** [5, 7].
-2. **Ruta más económica:** Minimiza la suma de precios (€) con **Dijkstra** [5, 7].
-3. **Menor número de transbordos:** Minimiza la cantidad de vehículos a utilizar mediante **BFS** [6, 8].
+1. **Ruta más rápida:** Minimiza el tiempo de viaje (en minutos) con **Dijkstra**.
+2. **Ruta más económica:** Minimiza la suma de precios (€) con **Dijkstra**.
+3. **Menor número de transbordos:** Minimiza la cantidad de vehículos a utilizar mediante **BFS**.
 
 ### T2. Datasets Empleados y Fuentes Oficiales
 
@@ -24,9 +24,9 @@ El objetivo es encontrar la combinación de viaje óptima entre dos coordenadas 
 
 ### T3. Desarrollo Técnico
 
-* **Preprocesamiento (Python):** El script `scripts/preprocesar_csv.py` lee directamente los archivos `data/nodos.csv` y `data/conexiones.csv` y genera automáticamente el grafo ponderado en `data/red_multimodal.graph` [1].
+* **Preprocesamiento (Python):** El script `scripts/preprocesar_csv.py` lee directamente los archivos `data/nodos.csv` y `data/conexiones.csv` y genera automáticamente el grafo ponderado en `data/red_multimodal.graph`.
 
-* **Algoritmos en C++:** Implementación sobre **listas de adyacencia** [4]. Emplea `std::priority_queue` para Dijkstra ($O(A \log V)$) y `std::queue` para BFS ($O(V + A)$) [6, 7].
+* **Algoritmos en C++:** Implementación sobre **listas de adyacencia**. Emplea `std::priority_queue` para Dijkstra ($O(A \log V)$) y `std::queue` para BFS ($O(V + A)$).
 
 * **Visualización (Leaflet):** Mapa HTML interactivo dibujado con la librería `folium`.
 
@@ -40,4 +40,4 @@ Se comparan trayectos como Sevilla -> Barcelona:
 
 ### T5. Declaración de Uso de IA Generativa
 
-Se ha utilizado IA Generativa para la estructuración de la fórmula de Haversine en C++ y la simplificación de los scripts de lectura de archivos CSV. Toda la lógica algorítmica ha sido revisada y verificada para garantizar su reproducibilidad [1, 12].
+Se ha utilizado IA Generativa para la estructuración de la fórmula de Haversine en C++ y la simplificación de los scripts de lectura de archivos CSV. Toda la lógica algorítmica ha sido revisada y verificada para garantizar su reproducibilidad.
