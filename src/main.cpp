@@ -91,7 +91,12 @@ public:
             if (u == destino) break;
 
             for (const auto& arista : adj[u]) {
-                double peso = optimizarTiempo ? arista.tiempo : arista.precio;
+                double peso; 
+                if (optimizarTiempo) { 
+                    peso = arista.tiempo; 
+                } else { 
+                    peso = arista.precio; 
+                }
 
                 if (dist[u] + peso < dist[arista.destino]) {
                     dist[arista.destino] = dist[u] + peso;
@@ -102,8 +107,11 @@ public:
             }
         }
 
-        imprimirRuta(origen, destino, dist[destino], padre, aristaUsada,
-                     optimizarTiempo ? "Tiempo Total (min)" : "Precio Total (€)");
+        string nombreCriterio;
+        if (optimizarTiempo == true) { 
+            nombreCriterio = "Tiempo Total (min)"; } 
+        else { 
+            nombreCriterio = "Precio Total (€)"; }
     }
 
     // BFS para minimizar la cantidad de transbordos / tramos (O(V + A))
