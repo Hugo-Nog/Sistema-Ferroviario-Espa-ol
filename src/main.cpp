@@ -13,6 +13,7 @@ using namespace std;
 const double PI = 3.14159265358979323846;
 const double RADIO_TIERRA_KM = 6371.0;
 
+// Cálculo de la distancia ortodrómica en kilómetros
 double calcularHaversine(double lat1, double lon1, double lat2, double lon2) {
     double dLat = (lat2 - lat1) * PI / 180.0;
     double dLon = (lon2 - lon1) * PI / 180.0;
@@ -33,8 +34,8 @@ struct Nodo {
 struct Arista {
     int destino;
     string modo;
-    double tiempo;
-    double precio;
+    double tiempo; // Duración fija en minutos
+    double precio; // Coste en euros
 };
 
 class GrafoMultimodal {
@@ -54,19 +55,24 @@ public:
         adj[u].push_back({v, modo, tiempo, precio});
     }
 
+    // Busca el id del nodo más cercano a las coordenadas de origen/destino
     int buscarNodoMasCercano(double lat, double lon) const {
         int mejorId = -1;
         double minDist = numeric_limits<double>::infinity();
+
         for (int i = 0; i < numVertices; ++i) {
             double dist = calcularHaversine(lat, lon, nodos[i].lat, nodos[i].lon);
+
             if (dist < minDist) {
                 minDist = dist;
                 mejorId = i;
             }
         }
+
         return mejorId;
     }
 
+    // Dijkstra estándar para tiempo o precio (O(A log V))
     void ejecutarDijkstra(int origen, int destino, bool optimizarTiempo) const {
         vector<double> dist(numVertices, numeric_limits<double>::infinity());
         vector<int> padre(numVertices, -1);
@@ -86,6 +92,7 @@ public:
 
             for (const auto& arista : adj[u]) {
                 double peso = optimizarTiempo ? arista.tiempo : arista.precio;
+
                 if (dist[u] + peso < dist[arista.destino]) {
                     dist[arista.destino] = dist[u] + peso;
                     padre[arista.destino] = u;
@@ -94,9 +101,12 @@ public:
                 }
             }
         }
-        guardarEImprimirRuta(origen, destino, dist[destino], padre, aristaUsada, optimizarTiempo ? "Tiempo (min)" : "Precio (€)");
+
+        imprimirRuta(origen, destino, dist[destino], padre, aristaUsada,
+                     optimizarTiempo ? "Tiempo Total (min)" : "Precio Total (€)");
     }
 
+    // BFS para minimizar la cantidad de transbordos / tramos (O(V + A))
     void ejecutarBFS(int origen, int destino) const {
         vector<bool> visitado(numVertices, false);
         vector<int> padre(numVertices, -1);
@@ -114,6 +124,7 @@ public:
 
             for (const auto& arista : adj[u]) {
                 int v = arista.destino;
+
                 if (!visitado[v]) {
                     visitado[v] = true;
                     padre[v] = u;
@@ -122,45 +133,61 @@ public:
                 }
             }
         }
-        guardarEImprimirRuta(origen, destino, -1, padre, aristaUsada, "Menor Numero de Transbordos");
+
+        imprimirRuta(origen, destino, -1, padre, aristaUsada, "Menor Numero de Transbordos");
     }
 
 private:
-    void guardarEImprimirRuta(int origen, int destino, double valorOptimo, const vector<int>& padre,
-                               const vector<Arista>& aristaUsada, const string& criterio) const {
+    void imprimirRuta(int origen, int destino, double valorOptimo,
+                      const vector<int>& padre, const vector<Arista>& aristaUsada, const string& criterio) const {
         if (padre[destino] == -1 && origen != destino) {
-            cout << "No existe conexion disponible entre los puntos seleccionados.\n";
+            cout << "No existe conexion disponible entre las ubicaciones seleccionadas.\n";
             return;
         }
 
         vector<int> camino;
+
         for (int v = destino; v != -1; v = padre[v]) {
             camino.push_back(v);
         }
+
         reverse(camino.begin(), camino.end());
 
+        cout << "\n========================================================\n";
         cout << " RUTA OPTIMIZADA POR: " << criterio << "\n";
-        cout << "Origen:  " << nodos[origen].nombre << " (" << nodos[origen].tipo << ")\n";
-        cout << "Destino: " << nodos[destino].nombre << " (" << nodos[destino].tipo << ")\n";
+        cout << "========================================================\n";
+        cout << "Origen detectado:  " << nodos[origen].nombre << " (" << nodos[origen].tipo << ")\n";
+        cout << "Destino detectado: " << nodos[destino].nombre << " (" << nodos[destino].tipo << ")\n";
+
         if (valorOptimo >= 0) {
-            cout << "Valor Total: " << fixed << setprecision(2) << valorOptimo << "\n";
+            cout << "Valor total optimizado: " << fixed << setprecision(2) << valorOptimo << "\n";
         }
-        cout << "Tramos totales: " << camino.size() - 1 << "\n";
+
+        cout << "Tramos/Vehiculos totales: " << camino.size() - 1 << "\n";
+        cout << "--------------------------------------------------------\n";
 
         ofstream out("data/resultado_ruta.txt");
+
         for (size_t i = 0; i < camino.size(); ++i) {
             int u = camino[i];
+
             cout << " [" << i + 1 << "] " << nodos[u].nombre << " (" << nodos[u].tipo << ")";
             out << nodos[u].id << "," << nodos[u].nombre << "," << nodos[u].lat << "," << nodos[u].lon << "," << nodos[u].tipo;
 
             if (i < camino.size() - 1) {
                 int sig = camino[i + 1];
-                cout << "\n      ===> Via: " << aristaUsada[sig].modo << " | Tiempo: " 
-                     << aristaUsada[sig].tiempo << " min | Coste: " << aristaUsada[sig].precio << " € ===>\n";
-                out << "," << aristaUsada[sig].modo;
+                const auto& arista = aristaUsada[sig];
+
+                cout << "\n      ===> Via: " << arista.modo
+                     << " | Duracion: " << arista.tiempo << " min"
+                     << " | Coste: " << arista.precio << " € ===>\n";
+
+                out << "," << arista.modo;
             }
+
             out << "\n";
         }
+
         cout << "========================================================\n\n";
         out.close();
     }
@@ -168,18 +195,19 @@ private:
 
 int main(int argc, char* argv[]) {
     if (argc < 6) {
-        cout << "Uso: " << argv << " <grafo.graph> <lat_origen> <lon_origen> <lat_destino> <lon_destino> [criterio: rapido|barato|transbordos]\n";
+        cout << "Uso: " << argv[0] << " <grafo.graph> <lat_origen> <lon_origen> <lat_destino> <lon_destino> [criterio: rapido|barato|transbordos]\n";
         return 1;
     }
 
-    string rutaGrafo = argv[9];
-    double latO = stod(argv[1]);
-    double lonO = stod(argv[10]);
-    double latD = stod(argv[2]);
-    double lonD = stod(argv[11]);
-    string criterio = (argc >= 7) ? argv[12] : "rapido";
+    string rutaGrafo = argv[1];
+    double latO = stod(argv[2]);
+    double lonO = stod(argv[3]);
+    double latD = stod(argv[4]);
+    double lonD = stod(argv[5]);
+    string criterio = (argc >= 7) ? argv[6] : "rapido";
 
     ifstream file(rutaGrafo);
+
     if (!file.is_open()) {
         cerr << "Error al abrir el archivo de grafo: " << rutaGrafo << endl;
         return 1;
@@ -187,12 +215,14 @@ int main(int argc, char* argv[]) {
 
     int n, a;
     file >> n >> a;
+
     GrafoMultimodal grafo(n);
 
     for (int i = 0; i < n; ++i) {
         int id;
         string nombre, tipo;
         double lat, lon;
+
         file >> id >> nombre >> lat >> lon >> tipo;
         grafo.cargarNodo(id, nombre, lat, lon, tipo);
     }
@@ -201,9 +231,11 @@ int main(int argc, char* argv[]) {
         int u, v;
         string modo;
         double tiempo, precio;
+
         file >> u >> v >> modo >> tiempo >> precio;
         grafo.agregarArista(u, v, modo, tiempo, precio);
     }
+
     file.close();
 
     int origenId = grafo.buscarNodoMasCercano(latO, lonO);
@@ -216,7 +248,7 @@ int main(int argc, char* argv[]) {
     } else if (criterio == "transbordos") {
         grafo.ejecutarBFS(origenId, destinoId);
     } else {
-        cerr << "Criterio no reconocido. Opciones: rapido, barato, transbordos.\n";
+        cerr << "Criterio no valido. Opciones: rapido, barato, transbordos.\n";
     }
 
     return 0;
