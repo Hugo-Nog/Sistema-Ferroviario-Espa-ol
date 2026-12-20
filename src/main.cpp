@@ -171,7 +171,7 @@ private:
         for (size_t i = 0; i < camino.size(); ++i) {
             int u = camino[i];
 
-            cout << " [" << i + 1 << "] " << nodos[u].nombre << " (" << nodos[u].tipo << ")";
+            cout << " [" << i + 1 << "] " << nodos[u].nombre << " (" << nodos[u].tipo << ")\n";
             out << nodos[u].id << "," << nodos[u].nombre << "," << nodos[u].lat << "," << nodos[u].lon << "," << nodos[u].tipo;
 
             if (i < camino.size() - 1) {
@@ -188,7 +188,7 @@ private:
             out << "\n";
         }
 
-        cout << "========================================================\n\n";
+        cout << "========================================================\n";
         out.close();
     }
 };
