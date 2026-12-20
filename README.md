@@ -1,6 +1,7 @@
 # Rutas Multimodales en España: Tren + Autobús (AED1 - Actividad T4)
 
-Este repositorio contiene la solución a la **Actividad T4** de la asignatura **Algoritmos y Estructuras de Datos I (AED1)**, adaptando la arquitectura del proyecto de ejemplo [aed-grafos-ejemplo](suspicious link removed) a un sistema de transporte **multimodal y multicriterio** (Trenes AVE/Media Distancia, Autobuses ALSA y Transbordos urbanos a pie).
+Este repositorio contiene la solución a la **Actividad T4** de la asignatura **Algoritmos y Estructuras de Datos I (AED1)**.
+Empleamos un algoritmo que implementa un sistema de transporte **multimodal y multicriterio** (Trenes AVE/Media Distancia, Autobuses ALSA y Transbordos urbanos a pie).
 
 ---
 
@@ -31,5 +32,6 @@ El sistema compara trayectos como Sevilla ➔ Barcelona evaluando si resulta má
 
 ### T5. Declaración de Uso de IA Generativa
 
-Se utilizó IA Generativa para asistir en el diseño de la función de Haversine en C++ y la estructuración del Makefile. Todo el código ha sido verificado para garantizar su reproducibilidad y correcta ejecución.
+Se utilizó IA Generativa para asistir en el diseño de la función de Haversine en C++ y la estructuración del Makefile. Todo el código ha sido verificado para garantizar su reproducibilidad y correcta ejecución. 
 Se ha utilizado IA Generativa para la estructuración de la fórmula de Haversine en C++ y la simplificación de los scripts de lectura de archivos CSV. Toda la lógica algorítmica ha sido revisada y verificada para garantizar su reproducibilidad.
+La IA también se ha utilizado para ayudar a la escritura de algunas partes del algoritmo, comprobar el correcto funcionamiento de los resultados mediante gráficas y para procesar los datos.
