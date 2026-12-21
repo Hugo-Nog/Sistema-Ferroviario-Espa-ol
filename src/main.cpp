@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <iomanip>
 #include <cstdlib>
+#include <stdexcept>
 
 using namespace std;
 
@@ -213,6 +214,10 @@ private:
 
         ofstream out("data/resultado_ruta.txt");
 
+        if (!out.is_open()) {
+            cerr << "Aviso: no se pudo escribir data/resultado_ruta.txt\n";
+        }
+
         for (size_t i = 0; i < camino.size(); ++i) {
             int u = camino[i];
 
@@ -261,10 +266,17 @@ int main(int argc, char* argv[]) {
 
     string rutaGrafo = argv[1];
 
-    double latO = stod(argv[2]);
-    double lonO = stod(argv[3]);
-    double latD = stod(argv[4]);
-    double lonD = stod(argv[5]);
+    // Validar las coordenadas antes de convertirlas (stod lanza excepción si no son números)
+    double latO, lonO, latD, lonD;
+    try {
+        latO = stod(argv[2]);
+        lonO = stod(argv[3]);
+        latD = stod(argv[4]);
+        lonD = stod(argv[5]);
+    } catch (const exception& e) {
+        cerr << "Error: las coordenadas deben ser números válidos.\n";
+        return 1;
+    }
 
     // 1. MODIFICACIÓN MÍNIMA: Comprobación estandarizada del criterio y la opción --mapa
     string criterio = (argc >= 7 && string(argv[6]) != "--mapa")
@@ -289,7 +301,10 @@ int main(int argc, char* argv[]) {
     }
 
     int n, a;
-    file >> n >> a;
+    if (!(file >> n >> a) || n <= 0 || a < 0) {
+        cerr << "Error: el archivo de grafo no tiene el formato esperado.\n";
+        return 1;
+    }
 
     GrafoMultimodal grafo(n);
 
@@ -298,7 +313,11 @@ int main(int argc, char* argv[]) {
         string nombre, tipo;
         double lat, lon;
 
-        file >> id >> nombre >> lat >> lon >> tipo;
+        if (!(file >> id >> nombre >> lat >> lon >> tipo) ||
+            id < 0 || id >= n) {
+            cerr << "Error: nodo mal formado en el archivo de grafo.\n";
+            return 1;
+        }
 
         grafo.cargarNodo(id, nombre, lat, lon, tipo);
     }
@@ -308,7 +327,11 @@ int main(int argc, char* argv[]) {
         string modo;
         double tiempo, precio;
 
-        file >> u >> v >> modo >> tiempo >> precio;
+        if (!(file >> u >> v >> modo >> tiempo >> precio) ||
+            u < 0 || u >= n || v < 0 || v >= n) {
+            cerr << "Error: arista mal formada en el archivo de grafo.\n";
+            return 1;
+        }
 
         grafo.agregarArista(u, v, modo, tiempo, precio);
     }
