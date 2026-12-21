@@ -7,10 +7,12 @@ import json
 import zipfile
 from pathlib import Path
 
+
 # Estructura estandarizada segun aed-grafos-ejemplo
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 OUTPUT_GRAPH = DATA_DIR / "red_multimodal.graph"
+
 
 # 1. Enlaces oficiales GTFS de Renfe (AVE/MD y Cercanias)
 GTFS_URLS_RENFE = [
@@ -18,8 +20,10 @@ GTFS_URLS_RENFE = [
     "https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip"  # Cercanias
 ]
 
+
 # 2. API OpenStreetMap para estaciones de autobus
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
+
 OVERPASS_QUERY = """
 [out:json][timeout:30];
 node["amenity"="bus_station"](36.0,-9.5,43.8,3.5);
@@ -48,8 +52,6 @@ def main():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     nodes_dict = {}
-
-    # Evitar estaciones duplicadas 
     nodes_list = []
 
     # A) Procesar los dos paquetes GTFS de Renfe
@@ -99,7 +101,8 @@ def main():
 
         req = urllib.request.Request(
             OVERPASS_URL,
-            data=data_query
+            data=data_query,
+            headers={'User-Agent': 'Mozilla/5.0'}
         )
 
         with urllib.request.urlopen(req) as response:
@@ -126,10 +129,13 @@ def main():
     except Exception as e:
         print(f"[-] Error al conectar con OpenStreetMap: {e}")
 
-    nodes = sorted(nodes_list, key=lambda item: int(item["id"]))
+    nodes = sorted(
+        nodes_list,
+        key=lambda item: int(item["id"])
+    )
 
-    # C) Generación dinámica de aristas y transbordos a pie
     edges_list = []
+
     print("[+] Calculando conexiones interurbanas y transbordos a pie...")
 
     for i in range(len(nodes)):
@@ -141,13 +147,15 @@ def main():
                 nodes[j]["lon"]
             )
 
-            # Conexiones interurbanas del mismo tipo (< 150 km)
+            # Conexiones interurbanas del mismo tipo (< 600 km)
             if (
                 nodes[i]["tipo"] == nodes[j]["tipo"]
-                and 10.0 <= dist <= 150.0
+                and 10.0 <= dist <= 600.0
             ):
                 velocidad = 120.0 if nodes[i]["tipo"] == "TREN" else 80.0
+
                 duracion = round((dist / velocidad) * 60, 1)
+
                 precio = round(
                     dist * (0.12 if nodes[i]["tipo"] == "TREN" else 0.07),
                     2
@@ -208,7 +216,6 @@ def main():
         )
     )
 
-    # D) Guardar contrato de datos en data/red_multimodal.graph
     with open(OUTPUT_GRAPH, "w", encoding="utf-8") as f:
         f.write(f"{len(nodes)} {len(edges)}\n")
 
