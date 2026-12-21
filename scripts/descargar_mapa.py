@@ -92,42 +92,43 @@ def main():
             print(f"[-] Error al descargar GTFS ({url}): {e}")
 
     # B) Procesar las estaciones de autobus desde OpenStreetMap
-    try:
-        print("[+] Descargando estaciones de autobús desde OpenStreetMap...")
+    # B) Procesar las estaciones de autobús desde OpenStreetMap (Método GET)
+try:
+    print("[+] Descargando estaciones de autobús desde OpenStreetMap...")
 
-        data_query = urllib.parse.urlencode(
-            {'data': OVERPASS_QUERY}
-        ).encode('utf-8')
+    # Codificar la consulta para incluirla directamente en la URL
+    query_clean = OVERPASS_QUERY.strip()
+    query_encoded = urllib.parse.quote(query_clean)
+    url_completa = f"https://overpass.kumi.systems/api/interpreter?data={query_encoded}"
 
-        req = urllib.request.Request(
-            OVERPASS_URL,
-            data=data_query,
-            headers={'User-Agent': 'Mozilla/5.0'}
-        )
+    req = urllib.request.Request(
+        url_completa,
+        headers={'User-Agent': 'Mozilla/5.0'}
+    )
 
-        with urllib.request.urlopen(req) as response:
-            resultado = json.loads(response.read().decode('utf-8'))
+    with urllib.request.urlopen(req) as response:
+        resultado = json.loads(response.read().decode('utf-8'))
 
-        for el in resultado.get('elements', []):
-            tags = el.get('tags', {})
+    for el in resultado.get('elements', []):
+        tags = el.get('tags', {})
 
-            if 'name' in tags:
-                nombre = tags['name'].replace(" ", "_").replace(",", "")
+        if 'name' in tags:
+            nombre = tags['name'].replace(" ", "_").replace(",", "")
 
-                if nombre not in nodes_dict:
-                    nodo = {
-                        "id": len(nodes_list),
-                        "nombre": nombre,
-                        "lat": el['lat'],
-                        "lon": el['lon'],
-                        "tipo": "BUS"
-                    }
+            if nombre not in nodes_dict:
+                nodo = {
+                    "id": len(nodes_list),
+                    "nombre": nombre,
+                    "lat": el['lat'],
+                    "lon": el['lon'],
+                    "tipo": "BUS"
+                }
 
-                    nodes_dict[nombre] = nodo
-                    nodes_list.append(nodo)
+                nodes_dict[nombre] = nodo
+                nodes_list.append(nodo)
 
-    except Exception as e:
-        print(f"[-] Error al conectar con OpenStreetMap: {e}")
+except Exception as e:
+    print(f"[-] Error al conectar con OpenStreetMap: {e}")
 
     nodes = sorted(
         nodes_list,
