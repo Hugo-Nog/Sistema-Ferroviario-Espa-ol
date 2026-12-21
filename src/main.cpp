@@ -58,13 +58,13 @@ public:
     // Busca el id del nodo más cercano a las coordenadas de origen/destino
     int buscarNodoMasCercano(double lat, double lon) const {
         int mejorId = -1;
-        double minDist = numeric_limits<double>::infinity();
+        double Dist_minima = numeric_limits<double>::infinity();
 
         for (int i = 0; i < numVertices; ++i) {
             double dist = calcularHaversine(lat, lon, nodos[i].lat, nodos[i].lon);
 
-            if (dist < minDist) {
-                minDist = dist;
+            if (dist < Dist_minima) {
+                Dist_minima = dist;
                 mejorId = i;
             }
         }
@@ -114,7 +114,7 @@ public:
             nombreCriterio = "Precio Total (€)"; }
     }
 
-    // BFS para minimizar la cantidad de transbordos / tramos (O(V + A))
+    // BFS para minimizar la cantidad de transbordos 
     void ejecutarBFS(int origen, int destino) const {
         vector<bool> visitado(numVertices, false);
         vector<int> padre(numVertices, -1);
@@ -150,7 +150,7 @@ private:
                       const vector<int>& padre, const vector<Arista>& aristaUsada, const string& criterio) const {
         if (padre[destino] == -1 && origen != destino) {
             cout << "No existe conexion disponible entre las ubicaciones seleccionadas.\n";
-            return;
+            return; 
         }
 
         vector<int> camino;
@@ -202,7 +202,7 @@ private:
 };
 
 int main(int argc, char* argv[]) {
-    if (argc < 6) {
+    if (argc < 6) { // Solo se ejecuta si lo introduzido es erroneo
         cout << "Uso: " << argv[0] << " <grafo.graph> <lat_origen> <lon_origen> <lat_destino> <lon_destino> [criterio: rapido|barato|transbordos]\n";
         return 1;
     }
