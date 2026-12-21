@@ -49,7 +49,7 @@ def main():
 
     nodes_dict = {}
 
-    # Evitar estaciones duplicadas por nombre/coordenadas
+    # Evitar estaciones duplicadas 
     nodes_list = []
 
     # A) Procesar los dos paquetes GTFS de Renfe
@@ -126,12 +126,10 @@ def main():
     except Exception as e:
         print(f"[-] Error al conectar con OpenStreetMap: {e}")
 
-    # Ordenar vértices por ID (estilo aed-grafos-ejemplo)
     nodes = sorted(nodes_list, key=lambda item: int(item["id"]))
 
     # C) Generación dinámica de aristas y transbordos a pie
     edges_list = []
-
     print("[+] Calculando conexiones interurbanas y transbordos a pie...")
 
     for i in range(len(nodes)):
@@ -181,7 +179,7 @@ def main():
                     "precio": precio
                 })
 
-            # Transbordos urbanos a pie entre terminales distintas (< 3.0 km)
+            # Transbordos urbanos a pie entre terminales distintas (< 3 km)
             elif nodes[i]["tipo"] != nodes[j]["tipo"] and dist <= 3.0:
                 tiempo_transbordo = round(dist * 12 + 5, 1)
 
