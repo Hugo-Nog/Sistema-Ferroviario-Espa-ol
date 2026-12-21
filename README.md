@@ -25,6 +25,19 @@ El proyecto implementa y evalúa algoritmos de grafos sobre la red ferroviaria p
   * **Aristas ($A$):** Conexiones directas sin paradas intermedias.
   * **Pesos y Atributos:** Cada arista incluye el tipo de servicio (*AVE*, *Media Distancia*, *Cercanías*), tiempo de trayecto (minutos) y tarifa estimada (euros).
 
+### CALCULAR UNA RUTA
+
+python3 scripts/descargar_mapa.py
+
+
+
+./bin/rutas data/red_multimodal.graph 37.3922 -5.9753 41.3792 2.1400 rapido --mapa 
+
+
+
+
+
+
 ### T3. Desarrollo de los Programas
 
 El proyecto se divide en tres módulos:
