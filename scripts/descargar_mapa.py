@@ -3,15 +3,18 @@ import math
 import urllib.request
 import urllib.parse
 import json
+import zipfile
+import io
 from pathlib import Path
 
-# Rutas dinámicas al estilo exacto de aed-grafos-ejemplo
+# Configuración de rutas estandarizada según aed-grafos-ejemplo
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 OUTPUT_GRAPH = DATA_DIR / "red_multimodal.graph"
+
+# URLs oficiales de fuentes abiertas en Internet
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 
-# Consulta Overpass a OpenStreetMap para obtener paradas de tren y autobús en España
 OVERPASS_QUERY = """
 [out:json][timeout:30];
 (
@@ -20,6 +23,9 @@ OVERPASS_QUERY = """
 );
 out body;
 """
+
+# URL pública de dataset GTFS oficial de transporte
+GTFS_URL = "[suspicious link removed]"
 
 
 def haversine(lat1, lon1, lat2, lon2):
@@ -37,85 +43,84 @@ def haversine(lat1, lon1, lat2, lon2):
     return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
-def main():
-    print('Descargando la red multimodal desde fuentes abiertas de Internet (OpenStreetMap / GTFS)...')
-
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+def obtener_nodos_desde_internet():
     nodes_list = []
 
-    gtfs_stops_file = DATA_DIR / "stops.txt"
+    # Intento 1: Descarga directa del feed GTFS (.zip) desde su URL web
+    try:
+        print(f'Descargando dataset GTFS desde URL web: {GTFS_URL}...')
 
-    # 1. Obtención de NODOS (Estaciones) 100% dinámicos desde Internet / GTFS
-    if gtfs_stops_file.exists():
-        print('Cargando estaciones desde dataset GTFS (stops.txt)...')
+        req = urllib.request.Request(
+            GTFS_URL,
+            headers={'User-Agent': 'Mozilla/5.0'}
+        )
 
-        with open(gtfs_stops_file, mode="r", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
+        with urllib.request.urlopen(req) as response:
+            zip_buffer = io.BytesIO(response.read())
 
-            for idx, row in enumerate(reader):
-                stop_id = row.get("stop_id", "")
-                tipo = "TREN" if "renfe" in stop_id.lower() or "station" in row.get("location_type", "") else "BUS"
+        with zipfile.ZipFile(zip_buffer) as z:
+            with z.open("stops.txt") as f:
+                reader = csv.DictReader(
+                    io.TextIOWrapper(f, encoding="utf-8")
+                )
+
+                for row in reader:
+                    stop_id = row.get("stop_id", "")
+                    tipo = "TREN" if "renfe" in stop_id.lower() or "station" in row.get("location_type", "") else "BUS"
+
+                    nodes_list.append({
+                        "id": len(nodes_list),
+                        "nombre": row["stop_name"].replace(" ", "_").replace(",", ""),
+                        "lat": float(row["stop_lat"]),
+                        "lon": float(row["stop_lon"]),
+                        "tipo": tipo
+                    })
+
+        print(f'[+] {len(nodes_list)} estaciones obtenidas desde el feed GTFS online.')
+
+    except Exception as e:
+        print(f'[-] No se pudo descargar el feed GTFS ({e}). Conectando a OpenStreetMap via Overpass API...')
+
+        # Intento 2: Consulta web a la API de OpenStreetMap (Overpass API)
+        data_query = urllib.parse.urlencode(
+            {'data': OVERPASS_QUERY}
+        ).encode('utf-8')
+
+        req = urllib.request.Request(OVERPASS_URL, data=data_query)
+
+        with urllib.request.urlopen(req) as response:
+            resultado = json.loads(response.read().decode('utf-8'))
+
+        for el in resultado.get('elements', []):
+            tags = el.get('tags', {})
+
+            if 'name' in tags:
+                nombre = tags['name'].replace(" ", "_").replace(",", "")
+                tipo = "TREN" if tags.get('railway') == 'station' else "BUS"
 
                 nodes_list.append({
-                    "id": idx,
-                    "nombre": row["stop_name"].replace(" ", "_").replace(",", ""),
-                    "lat": float(row["stop_lat"]),
-                    "lon": float(row["stop_lon"]),
+                    "id": len(nodes_list),
+                    "nombre": nombre,
+                    "lat": el['lat'],
+                    "lon": el['lon'],
                     "tipo": tipo
                 })
 
-    else:
-        # Petición a la API web de OpenStreetMap u OSMnx
-        try:
-            print('Conectando a la API de OpenStreetMap (Overpass API)...')
+        print(f'[+] {len(nodes_list)} estaciones obtenidas desde la API de OpenStreetMap.')
 
-            data_query = urllib.parse.urlencode({'data': OVERPASS_QUERY}).encode('utf-8')
-            req = urllib.request.Request(OVERPASS_URL, data=data_query)
+    return nodes_list
 
-            with urllib.request.urlopen(req) as response:
-                resultado = json.loads(response.read().decode('utf-8'))
 
-            elementos = resultado.get('elements', [])
+def main():
+    print('Descargando la red multimodal desde fuentes públicas de Internet...')
 
-            for el in elementos:
-                tags = el.get('tags', {})
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-                if 'name' in tags:
-                    nombre = tags['name'].replace(" ", "_").replace(",", "")
-                    tipo = "TREN" if tags.get('railway') == 'station' else "BUS"
+    # 1. Nodos obtenidos 100% desde Internet
+    nodes_raw = obtener_nodos_desde_internet()
+    nodes = sorted(nodes_raw, key=lambda item: int(item["id"]))
 
-                    nodes_list.append({
-                        "id": len(nodes_list),
-                        "nombre": nombre,
-                        "lat": el['lat'],
-                        "lon": el['lon'],
-                        "tipo": tipo
-                    })
-
-        except Exception:
-            import osmnx as ox
-
-            print('Obteniendo estaciones con la librería OSMnx...')
-
-            gdf = ox.features_from_place("Spain", tags={"railway": "station", "amenity": "bus_station"})
-
-            for _, row in gdf.iterrows():
-                if row.geometry.geom_type == 'Point' and 'name' in row and isinstance(row['name'], str):
-                    nombre = row['name'].replace(" ", "_").replace(",", "")
-                    tipo = "TREN" if row.get('railway') == 'station' else "BUS"
-
-                    nodes_list.append({
-                        "id": len(nodes_list),
-                        "nombre": nombre,
-                        "lat": row.geometry.y,
-                        "lon": row.geometry.x,
-                        "tipo": tipo
-                    })
-
-    # Ordenar vértices por ID (como en aed-grafos-ejemplo)
-    nodes = sorted(nodes_list, key=lambda item: int(item["id"]))
-
-    # 2. Obtención de ARISTAS (Conexiones) 100% dinámicas basadas en topología de red
+    # 2. Generación dinámica de aristas con pesos de Duración y Coste
     edges_list = []
 
     print('Calculando conexiones de red, duraciones y costes dinámicos...')
@@ -129,7 +134,7 @@ def main():
                 nodes[j]["lon"]
             )
 
-            # Tramos interurbanos entre estaciones de la misma red (< 150 km)
+            # Tramos interurbanos entre estaciones del mismo medio (< 150 km)
             if nodes[i]["tipo"] == nodes[j]["tipo"] and 10.0 <= dist <= 150.0:
                 velocidad = 120.0 if nodes[i]["tipo"] == "TREN" else 80.0
                 duracion = round((dist / velocidad) * 60, 1)
@@ -152,7 +157,7 @@ def main():
                     "precio": precio
                 })
 
-            # Transbordos a pie entre terminales urbanas cercanas (< 3.0 km)
+            # Transbordos urbanos a pie entre terminales distintas (< 3.0 km)
             elif nodes[i]["tipo"] != nodes[j]["tipo"] and dist <= 3.0:
                 tiempo_transbordo = round(dist * 12 + 5, 1)
 
@@ -172,13 +177,17 @@ def main():
                     "precio": 1.50
                 })
 
-    # Ordenar arcos por origen, destino y peso
+    # Ordenar arcos por origen (u), destino (v) y peso (tiempo)
     edges = sorted(
         edges_list,
-        key=lambda item: (int(item["u"]), int(item["v"]), float(item["tiempo"]))
+        key=lambda item: (
+            int(item["u"]),
+            int(item["v"]),
+            float(item["tiempo"])
+        )
     )
 
-    # 3. Guardado en data/red_multimodal.graph
+    # 3. Guardar el contrato de datos en data/red_multimodal.graph
     print(f'Escribiendo la red multimodal en "{OUTPUT_GRAPH}"...')
 
     with open(OUTPUT_GRAPH, "w", encoding="utf-8") as f:
