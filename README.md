@@ -1,8 +1,8 @@
 # Optimización de Rutas en el Sistema Ferroviario Español (AED1 - Actividad T4)
 
-Este repositorio contiene la solución completa a la **Actividad T4** de la asignatura **Estructuras de Datos (AED1)**.
+Este repositorio contiene la solución a la **Actividad T4** de la asignatura **Estructuras de Datos (AED1)**.
 
-El objetivo es modelar la red ferroviaria española como un **grafo dirigido y ponderado**, permitiendo encontrar el trayecto óptimo entre dos estaciones según tres criterios elegibles por el usuario: **la ruta más rápida**, **la más asequible (económica)** y **la que requiere menor número de trenes / transbordos**.
+El objetivo es modelar la red ferroviaria española como un **grafo dirigido y ponderado**, permitiendo encontrar el trayecto entre dos puntos según tres criterios elegidos por el usuario: **la ruta más rápida**, **la más barata** y **la que requiere menor número de transbordos**.
 
 ---
 
@@ -10,7 +10,7 @@ El objetivo es modelar la red ferroviaria española como un **grafo dirigido y p
 
 ### T1. Definición del Objetivo
 
-El proyecto implementa y evalúa algoritmos de grafos sobre la red ferroviaria para responder a las necesidades de movilidad:
+El proyecto implementa y evalúa algoritmos de grafos sobre la red ferroviaria para responder a las siguientes necesidades:
 
 1. **Ruta más rápida:** Minimiza el tiempo acumulado de viaje (en minutos) calculando sobre el grafo ponderado mediante **Dijkstra**.
 2. **Ruta más asequible:** Minimiza el coste financiero acumulado (en euros) ponderando el precio de las tarifas de los trenes mediante **Dijkstra**.
