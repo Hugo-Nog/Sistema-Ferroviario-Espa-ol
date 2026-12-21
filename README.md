@@ -1,100 +1,63 @@
-Red Multimodal de Transporte Español (Ferrocarril y Autobús)
-Proyecto académico e investigador para la asignatura de Algoritmos y Estructuras de Datos I (AED1) de la Universidad de Murcia. El sistema modela la red nacional de transporte público (Alta Velocidad AVE, Media Distancia, Cercanías y Líneas de Autobús interurbano) como un grafo dirigido y ponderado multimodal, permitiendo calcular rutas óptimas bajo tres criterios diferenciados (tiempo, precio y número de transbordos) y visualizar los itinerarios resultantes sobre un mapa interactivo.
+Navegación Multimodal en la Red Ferroviaria y de Autobuses de España
+Proyecto didáctico de teoría de grafos (AED1 - Actividad T4): descarga la red multimodal de transportes de España (estaciones de tren GTFS de Renfe y terminales de autobús de OpenStreetMap), la guarda en un archivo de texto estructurado (data/red_multimodal.graph) y calcula rutas óptimas utilizando algoritmos sobre grafos implementados en C++.
+La red es un grafo dirigido y ponderado. Cada vértice representa una estación o parada terminal con sus coordenadas geográficas; cada arco representa un tramo interurbano (con pesos de tiempo de recorrido en minutos y precio comercial en euros) o un enlace urbano de transbordo a pie entre terminales distintas. La clase GrafoMultimodal almacena las conexiones mediante listas de adyacencia. Las coordenadas GPS se emplean exclusivamente para identificar las estaciones más cercanas a los puntos de origen y destino solicitados.
 
-1. Modelado Teórico de la Red
-La infraestructura de transporte se representa mediante un grafo dirigido $G = (V, A)$:
+Requisitos
 
-Vértices / Nodos ($V$): Representan estaciones de ferrocarril (TREN), terminales de autobús (BUS) o nodos intermodales (INTERMODAL). Cada nodo almacena su identificador único, nombre oficial, coordenadas geográficas (latitud, longitud) y tipo de infraestructura.
-Aristas / Arcos ($A$): Representan los tramos comerciales de conexión directa:
-
-TREN_AVE: Servicios ferroviarios de Alta Velocidad (hasta 600 km).
-TREN_MD: Servicios ferroviarios de Media Distancia / Regionales.
-BUS_ALSA: Líneas de autobús interurbano por carretera.
-TRANSBORDO: Enlaces urbanos a pie entre terminales distintas pertenecientes a un mismo núcleo urbano ($\le 3.0$ km).
+Compilador y Herramientas: Linux, macOS o WSL con g++ (soporte C++17) y make.
+Python: Python 3 (utilizando librerías estándar como urllib, json, zipfile y webbrowser).
+Conexión a Internet: Requerida para descargar los ficheros GTFS oficiales de Renfe y las estaciones de OpenStreetMap.
 
 
-Pesos de las Aristas: Cada arista incluye una doble ponderación real y positiva:
+Instalación y Configuración
+Desde la carpeta raíz del proyecto:
+# 1. Clonar el repositorio o posicionarse en la carpeta
+cd Sistema-Ferroviario-Español
 
-Duración ($W_{tiempo}$): Tiempo estimado de recorrido en minutos.
-Precio ($W_{precio}$): Coste comercial del billete en euros (€).
+# 2. Descargar y generar el grafo multimodal de transportes
+python3 scripts/descargar_mapa.py
 
-
-
-
-2. Aclaraciones y Justificación del Código (AED1 - Actividad T4)
-Siguiendo las directrices y criterios de evaluación de la Actividad T4 de AED1:
-A. Lenguaje del Núcleo Algorítmico (C++)
-El procesamiento principal del grafo y la ejecución de los algoritmos están implementados íntegramente en C++ (src/main.cpp):
-
-Estructura de Datos: Se emplean listas de adyacencia (vector<vector<Arista>>), que optimizan el consumo de memoria a $O(V + A)$. Esto resulta ideal para grafos de transporte escasos ($A \ll V^2$), evitando el desperdicio espacial $O(V^2)$ de una matriz de adyacencia.
-Algoritmo de Dijkstra: Resuelve las búsquedas de la ruta más rápida (rapido) y la ruta más económica (barato). Mediante el uso de una cola de prioridad con min-heap (std::priority_queue), alcanza una complejidad computacional de $O(A \log V)$.
-Algoritmo BFS (Breadth-First Search): Resuelve la búsqueda del menor número de transbordos (transbordos). En grafos no ponderados o con pesos unitarios por salto, BFS garantiza el camino con mínimo número de aristas en tiempo lineal $O(V + A)$.
-
-B. Herramientas Auxiliares (Python)
-Python se utiliza exclusivamente para tareas de preparación de datos y visualización:
-
-scripts/descargar_mapa.py: Conecta con los feeds oficiales GTFS de Renfe (google_transit.zip y fomento_transit.zip) y la API Overpass de OpenStreetMap para extraer las coordenadas de estaciones y construir la red multimodal en el fichero estandarizado data/red_multimodal.graph.
-scripts/generar_mapa.py: Lee el archivo de resultados data/resultado_ruta.txt generado por C++ y produce la interfaz web ruta.html utilizando la librería Leaflet.js sobre cartografía de Esri World Street Map.
-
-C. Fuentes de Datos Reales
-A diferencia de datasets sintéticos o no ponderados, la red utiliza datos reales de Renfe (data.renfe.com) y OpenStreetMap:
-
-Aportan coordenadas GPS reales y ponderaciones genuinas en tiempo y precio.
-Permiten verificar e interpretar intuitivamente las rutas obtenidas frente a la realidad operativa del transporte en España.
-
-D. Reproducibilidad y Verificabilidad
-El proyecto es 100% reproducible en cualquier entorno (Linux, macOS o WSL). La ejecución del binario en C++ no requiere intervención manual y escribe sus resultados intermedios y finales en ficheros planos estándar (.graph, .txt, .html).
-
-3. Requisitos del Sistema
-
-Compilador C++ compatible con C++17 (g++ o clang++) y utilidad make.
-Python 3 (versión 3.8 o superior) con librerías nativas del sistema (no requiere paquetes externos pip).
-Conexión a Internet para la descarga inicial de datasets y la carga de los tiles de Leaflet en el navegador.
-
-
-4. Instalación y Compilación
-Clona o descarga el repositorio y ejecuta make desde la raíz del proyecto:
+# 3. Compilar el código fuente en C++
 make
 
-Esto creará la carpeta bin/ y compilará el código fuente C++ (src/main.cpp) generando el ejecutable bin/rutas.
 
-5. Generación de la Red Multimodal
-Para descargar las estaciones y generar el grafo de transporte actualizado:
-make descargar
-# O bien: python3 scripts/descargar_mapa.py
-
-El script procesará los feeds GTFS y OpenStreetMap, generando el archivo data/red_multimodal.graph. Este fichero sigue un formato sencillo de texto legible por el programa C++:
-
-Primera línea: <N_NODOS> <N_ARISTAS>
-Nodos: <ID> <NOMBRE> <LATITUD> <LONGITUD> <TIPO>
-Aristas: <ORIGEN_ID> <DESTINO_ID> <MODO> <DURACION_MIN> <PRECIO_EUR>
-
-
-6. Calcular una Ruta
-Para calcular la ruta óptima, ejecuta el programa bin/rutas proporcionando el grafo, las coordenadas de origen (latitud, longitud), las coordenadas de destino y el criterio de optimización deseado (rapido, barato o transbordos):
-Ejemplo 1: Ruta más Rápida (Dijkstra por Tiempo)
-Entre Sevilla (37.3922, -5.9753) y Barcelona (41.3792, 2.1400):
+Uso: Cálculo de Rutas
+El programa principal ./bin/rutas acepta las coordenadas GPS de origen y destino, así como el criterio de optimización deseado (rapido, barato o transbordos).
+1. Ruta más rápida (Dijkstra por tiempo)
+Calcula el trayecto que minimiza la duración total en minutos:
 ./bin/rutas data/red_multimodal.graph 37.3922 -5.9753 41.3792 2.1400 rapido
 
-Ejemplo 2: Ruta más Económica (Dijkstra por Precio)
-Entre Sevilla y Barcelona buscando la opción con menor coste en euros:
+2. Ruta más barata (Dijkstra por precio)
+Calcula el trayecto que minimiza el coste económico total en euros (€):
 ./bin/rutas data/red_multimodal.graph 37.3922 -5.9753 41.3792 2.1400 barato
 
-Ejemplo 3: Menor Número de Transbordos (BFS)
-Entre la estación de autobuses de Murcia (37.9862, -1.1375) y Valencia Sorolla (39.4667, -0.3775):
-./bin/rutas data/red_multimodal.graph 37.9862 -1.1375 39.4667 -0.3775 transbordos
+3. Menor número de transbordos (BFS por saltos)
+Calcula el itinerario con el menor número de cambios de vehículo utilizando Búsqueda en Anchura:
+./bin/rutas data/red_multimodal.graph 37.3922 -5.9753 41.3792 2.1400 transbordos
 
-El programa localiza automáticamente el nodo más cercano a las coordenadas mediante la fórmula de la distancia ortodrómica (Haversine), ejecuta el algoritmo correspondiente e imprime por consola el itinerario detallado.
 
-7. Ver la Ruta en un Mapa
-Añade la opción --mapa al final de cualquier comando para dibujar la ruta calculada sobre un mapa interactivo:
+Visualización en Mapa Interactivo (--mapa)
+Para dibujar la ruta resultante sobre un mapa interactivo de carreteras y estaciones, añade la bandera --mapa al final de cualquier comando:
 ./bin/rutas data/red_multimodal.graph 37.3922 -5.9753 41.3792 2.1400 rapido --mapa
 
-Al incluir la bandera --mapa:
+El programa genera automáticamente el archivo ruta.html utilizando la librería Leaflet.js y Esri World Street Map, y lo abre directamente en tu navegador predeterminado (open en macOS, xdg-open en Linux o explorer.exe en WSL).
+Si deseas volver a visualizar la última ruta calculada manualmente:
+python3 scripts/generar_mapa.py
 
-El ejecutable en C++ calcula la ruta y guarda el resultado en data/resultado_ruta.txt.
-Invoca automáticamente scripts/generar_mapa.py.
-Se genera el fichero ruta.html en la raíz del proyecto.
-ruta.html dibuja el recorrido con la librería Leaflet sobre la capa cartográfica Esri World Street Map y lo abre en el navegador predeterminado (open en macOS, xdg-open en Linux, explorer.exe en WSL/Windows). Si el navegador no se abre automáticamente, puedes abrir ruta.html manualmente.
-Se ha utilizado IA Generativa para la estructuración de la fórmula de Haversine en C++ y la simplificación de los scripts de lectura de archivos CSV. Toda la lógica algorítmica ha sido revisada y verificada para garantizar su reproducibilidad.
-La IA también se ha utilizado para ayudar a la escritura de algunas partes del algoritmo, comprobar el correcto funcionamiento de los resultados mediante gráficas y para procesar los datos.
+
+Justificación Teórica y Estructura del Código (AED1 - Tema 4)
+1. Representación en Memoria: Listas de Adyacencia
+Se utiliza una representación basada en listas de adyacencia (std::vector<std::vector<Arista>>) en lugar de una matriz de adyacencia. Al tratarse de un grafo disperso/escaso ($A \ll V^2$), las listas de adyacencia reducen la complejidad espacial a $O(V + A)$, optimizando la memoria y la iteración sobre los vecinos directos de cada estación.
+2. Algoritmo de Dijkstra ($O(A \log V)$)
+Se implementa con una cola de prioridad (min-heap) para resolver los problemas de caminos mínimos en grafos ponderados con pesos estrictamente positivos ($W > 0$). Permite optimizar de forma independiente:
+
+Duración del viaje: Evaluando el tiempo estimado en minutos.
+Coste económico: Ponderando el precio comercial del billete en euros.
+
+3. Búsqueda Primero en Anchura - BFS ($O(V + A)$)
+Dado que minimiza la cantidad de saltos de vehículo sin considerar los pesos de tiempo o precio, BFS trata el grafo como una red no ponderada (pesos unitarios $W = 1$). Garantiza matemáticamente hallar el camino con el menor número de aristas/transbordos.
+4. Fuentes de Datos
+
+Renfe GTFS (AVE / Larga Distancia y Cercanías): Proporcionan las coordenadas exactas y nombres comerciales de las estaciones de tren oficiales.
+OpenStreetMap (Overpass API): Suministra la ubicación de las estaciones de autobús para formar la red intermodal de transporte.
+thumb_upContenido adecuado thumb_downContenido inadecuado 
