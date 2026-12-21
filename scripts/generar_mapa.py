@@ -85,7 +85,7 @@ def main():
     coords_str = ", ".join(coords_js)
     all_markers = "\n".join(markers_js)
 
-    # 5. Plantilla HTML estática reutilizando la librería Leaflet (sin dependencias externas pip)
+    # 5. Plantilla HTML estática reutilizando la librería Leaflet
     html_template = f""" 
     """
 
