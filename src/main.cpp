@@ -118,9 +118,12 @@ public:
             }
         }
 
-        string nombreCriterio = optimizarTiempo
-            ? "Tiempo Total (min)"
-            : "Precio Total (€)";
+        string nombreCriterio; 
+        if (optimizarTiempo) { 
+            nombreCriterio = "Tiempo Total (min)"; 
+        } else { 
+            nombreCriterio = "Precio Total (€)"; 
+        }
 
         imprimirRuta(
             origen,
