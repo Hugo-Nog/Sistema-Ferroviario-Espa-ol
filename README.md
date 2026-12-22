@@ -22,6 +22,8 @@ Primero habrá que descargar el mapa:
 
 ```bash
 python3 scripts/descargar_mapa.py
+
+make
 ```
 
 ### CALCULAR UNA RUTA
