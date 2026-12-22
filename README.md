@@ -43,29 +43,13 @@ Hay que indicar las coordenadas de origen y destino (latitud y longitud) y la op
 
 
 
-### T3. Desarrollo de los Programas
+### Desarrollo de los Programas
 
 El proyecto se divide en tres módulos:
 
-* **T3.1 (Python):** Script (`scripts/preprocesar_adif.py`) encargado de leer, limpiar y transformar las estaciones y conexiones a la estructura `data/red_ferroviaria.graph`.
+* **T3.1 (Python):** Script (`scripts/descargarmapa.py `) Descarga y preprocesamiento: genera data/red_multimodal.graph
 
-* **T3.2 (C++):** Módulo principal (`src/main.cpp`) estructurado con **listas de adyacencia**. Ejecuta los algoritmos de **Dijkstra** (complejidad $O(a \log n)$) y **BFS** (complejidad $O(a + n)$).
+* **T3.2 (C++):** Módulo principal (`src/main.cpp`) estructurado con **listas de adyacencia**. Ejecuta los algoritmos de **Dijkstra** y **BFS**  
 
-* **T3.3 (Python / Leaflet):** Script de visualización (`scripts/generar_mapa.py`) que toma la salida del programa C++ y genera un mapa interactivo HTML con el trazado geográfica sobre la península.
 
-### T4. Experimentación y Análisis
-
-Se realizaron pruebas comparativas entre distintos pares de ciudades:
-
-* **Madrid - Barcelona:**
-  * *Criterio Rápido:* Selecciona la línea directa de Alta Velocidad (**AVE**), 150 min, 75.00 €.
-  * *Criterio Barato:* Combina tramos de **Media Distancia** vía Zaragoza, reduciendo el coste a 42.00 € pero incrementando la duración a 420 min.
-
-* **Madrid - Zaragoza:**
-  * *Criterio Transbordos:* BFS devuelve la ruta directa independientemente de si es AVE o Media Distancia (1 solo salto).
-
-### T5. Documentación y Transparencia en IA Generativa
-
-Este proyecto incluye la memoria justificativa en formato PDF requerida por la asignatura.
-
-* **Uso de IA Generativa:** Se utilizó IA generativa (Gemini Notebook / ChatGPT) para acelerar el diseño inicial del código C++ (estructuras `std::priority_queue`) y la escritura del script Leaflet en Python, procediendo a la posterior revisión, refactorización y verificación manual de la corrección algorítmica.
+* **T3.3 (Python / Leaflet):** Script de visualización (`scripts/generar_mapa.py`) que toma la salida del programa C++ y genera un mapa interactivo HTML sobre la península.
