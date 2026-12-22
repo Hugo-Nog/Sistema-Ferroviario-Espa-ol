@@ -8,33 +8,38 @@ El objetivo es modelar la red ferroviaria española como un **grafo dirigido y p
 
 ## 📄 Estructura y Desarrollo según las Fases T1-T5
 
-### T1. Definición del Objetivo
+### Definición del Objetivo
 
 El proyecto implementa y evalúa algoritmos de grafos sobre la red ferroviaria para responder a las siguientes necesidades:
 
 1. **Ruta más rápida:** Minimiza el tiempo acumulado de viaje (en minutos) calculando sobre el grafo ponderado mediante **Dijkstra**.
-2. **Ruta más asequible:** Minimiza el coste financiero acumulado (en euros) ponderando el precio de las tarifas de los trenes mediante **Dijkstra**.
+2. **Ruta más barata:** Minimiza el coste financiero acumulado (en euros) ponderando el precio de las tarifas de los trenes mediante **Dijkstra**.
 3. **Menor número de transbordos:** Minimiza la cantidad de trenes a tomar utilizando **BFS (Breadth-First Search)** sobre el grafo no ponderado en saltos.
 
-### T2. Selección y Justificación del Dataset
+## Descargar el mapa
 
-* **Fuente de Datos:** Se utilizan datos abiertos procedentes del portal de **Open Data Adif** y del mapa oficial de la infraestructura de Adif ([Red Ferroviaria - Adif](https://www.adif.es/sobre-adif/red-ferroviaria/mapa)) complementados con especificaciones del formato de horarios **GTFS Renfe / Adif** en `datos.gob.es`.
+Primero habrá que descargar el mapa:
 
-* **Modelado del Grafo:**
-  * **Vértices ($V$):** Estaciones ferroviarias de España (ej. Madrid-Atocha, Barcelona-Sants, Valencia-Joaquín Sorolla), almacenando nombre y coordenadas (latitud/longitud).
-  * **Aristas ($A$):** Conexiones directas sin paradas intermedias.
-  * **Pesos y Atributos:** Cada arista incluye el tipo de servicio (*AVE*, *Media Distancia*, *Cercanías*), tiempo de trayecto (minutos) y tarifa estimada (euros).
+```bash
+python3 scripts/descargar_mapa.py
+```
 
 ### CALCULAR UNA RUTA
 
-python3 scripts/descargar_mapa.py
+Hay que indicar las coordenadas de origen y destino (latitud y longitud) y la opción correspondiente (rápido, barato, transbordos):
 
+```bash
+./bin/rutas data/red_multimodal.graph 37.3922 -5.9753 41.3792 2.1400 rapido 
 
+./bin/rutas data/red_multimodal.graph 37.3922 -5.9753 41.3792 2.1400 barato 
 
+./bin/rutas data/red_multimodal.graph 37.3922 -5.9753 41.3792 2.1400 transbordos
+```
+
+## Ver la ruta en un mapa
+```bash
 ./bin/rutas data/red_multimodal.graph 37.3922 -5.9753 41.3792 2.1400 rapido --mapa 
-
-
-
+```
 
 
 
