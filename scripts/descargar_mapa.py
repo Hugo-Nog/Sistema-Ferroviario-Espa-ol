@@ -24,8 +24,10 @@ GTFS_URLS_RENFE = [
 # 2. API OpenStreetMap para estaciones de autobus.
 #    Se prueban varios servidores Overpass por si alguno esta caido o saturado.
 OVERPASS_ENDPOINTS = [
-    "https://overpass-api.de/api/interpreter",
+    # Espejo francés: es el que responde de forma fiable (probado hoy, 467 estaciones).
     "https://overpass.openstreetmap.fr/api/interpreter",
+    # overpass-api.de está saturado a menudo (502/504); se deja como reserva.
+    "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ]
