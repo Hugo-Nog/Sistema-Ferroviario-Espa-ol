@@ -47,7 +47,7 @@ Hay que indicar las coordenadas de origen y destino (latitud y longitud) y la op
 
 El proyecto se divide en tres módulos:
 
-* **T3.1 (Python):** Script (`scripts/descargarmapa.py `) Descarga y preprocesamiento: genera data/red_multimodal.graph
+* **T3.1 (Python):** Script (`scripts/descargar_mapa.py `) Descarga y preprocesamiento: genera data/red_multimodal.graph
 
 * **T3.2 (C++):** Módulo principal (`src/main.cpp`) estructurado con **listas de adyacencia**. Ejecuta los algoritmos de **Dijkstra** y **BFS**  
 
